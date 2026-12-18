@@ -148,4 +148,219 @@ In TUI, use `/connect`; in the terminal, use `qg providers connect <catalog>` (t
   is configured within the client. Each company defines the usage rules for its own
   subscription; check the rules for your plan.
 
+  - Multiple accounts per official client (`claude-agent`, `codex-agent`, and `antigravity-agent`):
+  `qg providers accounts add claude-agent Work` creates a named account and logs into it with
+  the official client pointing to its folder (`--no-login` only creates the folder);
+  `qg providers accounts list` displays the `system` account (default login) and the saved accounts,
+  along with their status and email address when known; `qg providers accounts use claude-agent-work`
+  switches the profile to use that account (`use ... system` reverts to the default);
+  `qg providers accounts login claude-agent-work` logs into the account again,
+  `qg providers accounts rename claude-agent-work Personal` changes only the
+  display name of the account, and
+  `qg providers accounts remove claude-agent-work --yes` deletes the account folder
+  (without `--yes`, it shows what would be removed). The user preference
+  `accountAutoSwitch` (in your `config.json`, never in the project config; select it in
+  `/config` → “Automatic account switching”: off; when reaching 98% or
+  100%), causes qg to automatically switch to the next connected account for the same client when
+  the quota for the current account reaches the selected limit, without logging out of the session. On macOS, logging into Claude also leaves
+  an entry in the Keychain, which removal does not delete. Multiple accounts are not yet
+  supported for Devin.
+
+- Multiple accounts per official client (`claude-agent`, `codex-agent`, and `antigravity-agent`):
+  `qg providers accounts add claude-agent Work` creates a named account and logs into it with
+  the official client pointing to its folder (`--no-login` only creates the folder);
+  `qg providers accounts list` displays the `sistema` account (default login) and the saved accounts,
+  along with their status and email address when known; `qg providers accounts use claude-agent-work`
+  switches the profile to use that account (`use ... sistema` reverts to the default);
+  `qg providers accounts login claude-agent work` logs into the account again,
+  `qg providers accounts rename claude-agent work Personal` changes only the
+  display name of the account, and
+  `qg providers accounts remove claude-agent work --yes` deletes the account folder
+  (without `--yes`, it shows what would be removed). The user preference
+  `accountAutoSwitch` (in your `config.json`, never in the project config; select it in
+  `/config` → “Automatic account switching”: off; when reaching 98% or
+  100%), causes qg to automatically switch to the next connected account for the same client when
+  the quota for the current account reaches the selected limit, without logging out of the session. On macOS, logging into Claude also leaves
+  an entry in the Keychain, which removal does not delete. Multiple accounts are not yet
+  supported for Devin.
+-  `qg providers accounts remove claude-agent work --yes` deletes the account folder
+  (without `--yes`, it shows what would be removed). The user preference
+  `accountAutoSwitch` (in your `config.json`, never in the project config; select it in
+  `/config` → “Automatic account switching”: off; when it reaches 98% or
+  100%), qg automatically switches to the next connected account for the same client when
+  the quota for the current account reaches the chosen limit, without logging out of the session. On macOS, logging into Claude also leaves
+  an entry in the Keychain, which removal does not delete. Multiple accounts are not yet
+  supported for Devin.
+- `qg providers list` (or just `qg providers`) displays each profile along with its status: connected,
+  expired, disconnected, or link error. `qg providers disconnect <profile>` deletes the
+  saved credentials; the
+  profile remains saved and can be reconnected (in an official client, this removes the profile
+  but does not affect the client’s login). In the TUI, `/providers` displays the
+  same panel.
+
+## Day-to-Day Use
+
+| Command | What it does |
+| --- | --- |
+| `/model` | Choose a different model. |
+| `/account` | Switch the official client account (Claude, Codex, Antigravity) without logging out. |
+| `/mega-brain` | Enable experimental mode, which runs the project suite after each edit; the result is additional evidence, and the final checking continues. Use `/mega-brain off` to disable. |
+| `/effort` | Adjust the model’s effort preference. |
+| `/usage` | View tokens, context, cost, and account data. |
+| `/plan` | Plan a change before executing it. |
+| `/resume` | Resume a saved conversation. |
+| `/new` | Start a new conversation while keeping the previous one saved. |
+| `/permissions` | Check session permissions. |
+| `/help` | View other commands. |  
+
+You can also attach images and documents using `/image <file>` or by dragging
+the file into the terminal: PDF, DOCX, and XLSX files have their text extracted and appear as
+`[Doc #N]` in the next message.
+
+To return to a conversation after closing the terminal, note the ID shown
+in the output (`To continue: qg --continue <id>`):
+
+```bash
+qg --continue            # most recent session in this folder
+qg --continue <id>       # that specific session (-c is the shortcut)
+qg --resume              # choose from a list (same as /resume without an id)
+qg --resume <id>         # that specific session
+```
+
+You’ll return exactly where you left off: the conversation, the template, and the effort
+are restored, and the next turn continues from the actual history, without a summary.
+
+To resume in a different template, add `-m` (`qg -m <template> --continue <id>`):
+the requested template overrides the one saved in the session, and qg notifies you of the change upon opening.
+
+In the model and effort panels, Enter saves the selection as the default, `s` applies it
+only to the current session, and Esc cancels. Use Shift+Tab to toggle permission mode
+
+and Shift+↑/Shift+↓ to move up or down one level of reasoning in the session,
+without losing what you’re typing.
+
+You can also make a request without opening the interface:
+
+```bash
+qg exec “Explain the tests of this project”
+```
+
+`qg models` lists the available models. `qg --help` displays the terminal commands,
+including options for using QG in scripts.
+
+## Subagents on Other Providers
+
+The main model can delegate a task to a subagent running on another
+provider or model configured in qg. Just ask, for example: "Use a
+subagent from the Codex account to review this“ or ”Use subagents from qg in
+the `glm-5.2` model."
+
+Under the hood, the `Task` tool accepts the optional `model` parameter in the format
+`<provider>/<model>` (e.g., `codex-agent/gpt-6.3-astra`, `qg/glm-5.2`,
+`claude-agent/haiku`). If `model` is omitted, the model from the expert’s manifest takes precedence,
+followed by the `task` role in the configuration, and then the model from the main session.
+Outside of qg, the same subagent is available to official clients via the
+MCP server `qg serve --mcp --subagents`, which exposes only the
+`subagent` tool. The `--permission-mode` option for this server defines the subagent’s permissions:
+`plan` and `spec-draft` are read-only; `ask`, `auto`, and `member-auto` run in
+automatic mode—the subagent edits files in the folder and runs commands under
+sandbox rules, and approval occurs when the client approves the
+`subagent` tool call; `unsafe` runs in bypass mode, with the same permissions
+as the parent.
+
+Recommendation: keep the sandbox enabled (`sandbox.enabled` in the configuration)
+when using subagents. With it enabled, the subagent’s write access and commands
+are confined to the working directory. With the sandbox disabled, an automatic approver
+allows writing within the folder and standard commands, and denies
+`sudo`/`su`/`doas`, nested shells (`bash -c`, `eval`), writing or copying
+outside the directory, network access, and destructive commands; but any program
+(for example, `python3 -c ...`) can still access files outside the
+directory, because nothing isolates the process.
+
+## See working
+
+Screenshots of qg 0.0.14 in a standard terminal. Tokens and costs vary depending on
+the model and the order.
+
+**Terminal Help**
+
+qg commands without leaving the shell.
+
+![QG commands in the terminal](docs/assets/demo-help.png)
+
+**Start Screen**
+
+The QG entry in the project folder.
+
+![Quebra-Galho start screen](docs/assets/demo-inicio.png)
+
+**Model Selection**
+
+The models panel in Portuguese.
+
+![QG models panel](docs/assets/demo-model.png)
+
+**Effort preferences**
+
+The effort panel in Portuguese.
+
+![QG effort panel](docs/assets/demo-effort.png)
+
+**Session Usage**
+
+Tokens, context, and session cost.
+
+![Tokens and cost in the usage panel](docs/assets/demo-usage.png)
+
+**A Short Conversation**
+
+A response from QG with the call receipt.
+
+![QG response with tokens and cost per call](docs/assets/demo-session.png)
+
+**Permission Request**
+
+The QG asks for permission before modifying files or running commands.
+
+![Permission request in Portuguese](docs/assets/demo-permission.png)
+
+The speed is displayed in `tk/s` when an actual measurement is available. The total number of tokens appears
+on the receipt, next to the cost. In the status bar, when the context uses a local reference,
+the message `fallback/docs` appears. Details can be found in the
+[interface telemetry guide](docs/TUI_TELEMETRY.md).
+
+## Security
+
+The QG can modify files and execute commands. Review permission requests
+and verify the changes before incorporating them into your project.
+
+- Each system isolates agent commands: Seatbelt on macOS, bwrap on Linux,
+  and the Windows isolated environment. `qg doctor` checks whether isolation is active.
+- Use `/permissions` to understand what the session can do.
+- To allow writing to another folder, use `--add-dir <folder>` or `/add-dir <folder>`.
+- `--yolo` is a shortcut for `--dangerously-skip-permissions` in the TUI and in `qg exec`.
+  Unsafe mode bypasses approvals and may disable environment protections.
+  The old name, `--skip-permissions-unsafe`, still works.
+- Do not include API keys in messages, screenshots, or project files.
+
+Conversations are saved locally. The content needed to respond to the
+request is sent to the model you selected. To report a security
+issue, follow [SECURITY.md](SECURITY.md).
+
+## Want to go further?
+
+- [Install and update](docs/INSTALL.md)
+- [What’s new in each version](CHANGELOG.md)
+- [Change the theme](docs/THEMES.md)
+- [Add skills, tools, and integrations](docs/EXTENDING.md)
+- [Use QG in your code (TypeScript and Python SDKs)](sdk/README.md)
+- [Get help](SUPPORT.md)
+- [Contribute to the project](CONTRIBUTING.md)
+
+<p align="center">
+  <img src="docs/assets/mascote_qg.png" alt="Mascote do Quebra-Galho" width="130">
+</p>
+
+Distributed under the [MIT license](LICENSE).
+
 
