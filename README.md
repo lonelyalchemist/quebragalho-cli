@@ -2,7 +2,7 @@
   <img src="docs/assets/quebragalho-git.png" alt="Quebra-Galho" width="900">
 </p>
 
-**Idiomas:** [Português](README.md) | [English](README-ENG.md) | [Español](README-ES.md)
+**Idiomas:** [Português](README.md) | [Español](README-ES.md) | [English](README-ENG.md)
 
 # Quebra-Galho
 
