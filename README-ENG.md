@@ -297,13 +297,13 @@ Tokens, context, and session cost.
 
 A response from QG with the call receipt.
 
-![QG response with tokens and cost per call](docs/assets/demo-session.png)
+![QG response with tokens and cost per call](docs/assets/demo-sessao.png)
 
 **Permission Request**
 
 The QG asks for permission before modifying files or running commands.
 
-![Permission request in Portuguese](docs/assets/demo-permission.png)
+![Permission request in Portuguese](docs/assets/demo-permissao.png)
 
 The speed is displayed in `tk/s` when an actual measurement is available. The total number of tokens appears
 on the receipt, next to the cost. In the status bar, when the context uses a local reference,
