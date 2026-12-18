@@ -2,6 +2,8 @@
   <img src="docs/assets/quebragalho-git.png" alt="Quebra-Galho" width="900">
 </p>
 
+**Idiomas:** [Português](README.md) | [English](README-ENG.md) | [Español](README-ES.md)
+
 # Quebra-Galho
 
 **Democratizando o acesso à IA.**
