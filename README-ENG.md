@@ -166,7 +166,7 @@ In TUI, use `/connect`; in the terminal, use `qg providers connect <catalog>` (t
   an entry in the Keychain, which removal does not delete. Multiple accounts are not yet
   supported for Devin.
 
-- Multiple accounts per official client (`claude-agent`, `codex-agent`, and `antigravity-agent`):
+ - Multiple accounts per official client (`claude-agent`, `codex-agent`, and `antigravity-agent`):
   `qg providers accounts add claude-agent Work` creates a named account and logs into it with
   the official client pointing to its folder (`--no-login` only creates the folder);
   `qg providers accounts list` displays the `sistema` account (default login) and the saved accounts,
@@ -183,7 +183,7 @@ In TUI, use `/connect`; in the terminal, use `qg providers connect <catalog>` (t
   the quota for the current account reaches the selected limit, without logging out of the session. On macOS, logging into Claude also leaves
   an entry in the Keychain, which removal does not delete. Multiple accounts are not yet
   supported for Devin.
--  `qg providers accounts remove claude-agent work --yes` deletes the account folder
+ - `qg providers accounts remove claude-agent work --yes` deletes the account folder
   (without `--yes`, it shows what would be removed). The user preference
   `accountAutoSwitch` (in your `config.json`, never in the project config; select it in
   `/config` → “Automatic account switching”: off; when it reaches 98% or
