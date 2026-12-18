@@ -111,4 +111,41 @@ API key, press Tab on this screen. On subsequent runs, `qg` opens directly to th
   at this address and stored in the credential vault (not in `config.json`) under the name
   of the profile. The URL must be https (http is only allowed for localhost and private networks) and must not
   include a username:password. The key for this profile is never sent to the Quebra
-  Galho gateway, and `qg logout` does not remove it. 
+  Galho gateway, and `qg logout` does not remove it.
+ - OAuth login on a custom endpoint: qg login --oauth <profile> --base-url <url> [--model <model>] [--no-browser] (PKCE, callback at 127.0.0.1). The client is derived from QG_OAUTH_<PROFILE>_CLIENT_ID, _AUTHORIZE_URL, and _TOKEN_URL (or _ISSUER_URL), only during login. The token is retrieved from <url>/models, stored in encrypted form by default, and is valid only for that URL: if the profile begins to point to a different address (for example, via a project’s .qg/config.json file), QG refuses to use it and requests a new login. It renews automatically when it expires, with every request (including in the middle of a long session), without environment variables; if the provider rejects the token, qg renews it once and repeats the request. `qg logout` only affects the Quebra Galho profile; `qg auth logout <profile>` removes the OAuth login. `qg providers remove <profile>` also deletes the login, and `qg providers rename <old> <new>` moves the login to the new name (if a login with that name already exists, it is maintained and qg issues a warning).
+
+### Connecting Other Providers
+
+In addition to Quebra Galho, qg connects multiple providers at the same time using an API key.
+They all appear together in `/model`, and you can switch between models and providers whenever you want.
+In TUI, use `/connect`; in the terminal, use `qg providers connect <catalog>` (the IDs are listed in
+`qg providers catalog`). The connected provider becomes active. 
+
+- API key: `qg providers connect openai` (or `anthropic`, `google`, `openrouter`,
+  `xai`, `groq`, `deepseek`, `mistral`) prompts for the key without displaying it; in scripts, use
+  `--api-key-stdin`. The key is validated by the provider and stored only in the
+  credential vault, never in `config.json`: if the vault is unavailable (or is in
+  plain text, `QG_CRED_STORAGE=file`), nothing is saved. For another OpenAI-compatible
+  endpoint: `qg providers connect custom --base-url <url> --name <profile> [--model <model>]`
+  (https, or http only for localhost and private networks).
+- Log in with your account (subscription): qg does not log you in or present itself as
+  another company's app. It communicates with the **official client you installed**, which
+  logs in and makes calls on its own, using the ACP (Agent Client Protocol):
+  `qg providers connect claude-agent`, `codex-agent`, `grok-agent`,
+  `antigravity-agent`, or `devin-agent`. First, install the
+  client and log in to your account within it: `claude-agent-acp` (`npm i -g
+  @agentclientprotocol/claude-agent-acp`, log in with your Claude Code), `codex-acp` (`npm i -g
+  @agentclientprotocol/codex-acp`, `codex login`), the Gemini CLI (`npm i -g
+  @google/gemini-cli`, which qg starts with `gemini --acp`), the Grok CLI (`grok login`),
+  Antigravity (`agy login`), or the Devin CLI (`devin auth login`). The command is hardcoded in the catalog
+  and comes from your `PATH`; a project’s `.qg/config.json` cannot define this type of
+  provider. qg does not store any credentials from this login; it only verifies that the client
+  is running and logged in (if the client offers more than one login method, choose
+  one with `--auth-method <id>`). The client runs its own tools in the project folder,
+  outside of qg’s isolation (reading files, searching, and whatever else it does without asking for
+  approval). Whatever it asks qg to approve, qg denies, and qg’s tools are not
+  offered to it. The tools it advertises appear as reasoning on the screen. The model is whatever
+  is configured within the client. Each company defines the usage rules for its own
+  subscription; check the rules for your plan.
+
+
