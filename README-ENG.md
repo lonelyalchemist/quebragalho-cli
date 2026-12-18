@@ -147,26 +147,7 @@ In TUI, use `/connect`; in the terminal, use `qg providers connect <catalog>` (t
   offered to it. The tools it advertises appear as reasoning on the screen. The model is whatever
   is configured within the client. Each company defines the usage rules for its own
   subscription; check the rules for your plan.
-
-  - Multiple accounts per official client (`claude-agent`, `codex-agent`, and `antigravity-agent`):
-  `qg providers accounts add claude-agent Work` creates a named account and logs into it with
-  the official client pointing to its folder (`--no-login` only creates the folder);
-  `qg providers accounts list` displays the `system` account (default login) and the saved accounts,
-  along with their status and email address when known; `qg providers accounts use claude-agent-work`
-  switches the profile to use that account (`use ... system` reverts to the default);
-  `qg providers accounts login claude-agent-work` logs into the account again,
-  `qg providers accounts rename claude-agent-work Personal` changes only the
-  display name of the account, and
-  `qg providers accounts remove claude-agent-work --yes` deletes the account folder
-  (without `--yes`, it shows what would be removed). The user preference
-  `accountAutoSwitch` (in your `config.json`, never in the project config; select it in
-  `/config` → “Automatic account switching”: off; when reaching 98% or
-  100%), causes qg to automatically switch to the next connected account for the same client when
-  the quota for the current account reaches the selected limit, without logging out of the session. On macOS, logging into Claude also leaves
-  an entry in the Keychain, which removal does not delete. Multiple accounts are not yet
-  supported for Devin.
-
- - Multiple accounts per official client (`claude-agent`, `codex-agent`, and `antigravity-agent`):
+- Multiple accounts per official client (`claude-agent`, `codex-agent`, and `antigravity-agent`):
   `qg providers accounts add claude-agent Work` creates a named account and logs into it with
   the official client pointing to its folder (`--no-login` only creates the folder);
   `qg providers accounts list` displays the `sistema` account (default login) and the saved accounts,
